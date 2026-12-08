@@ -5886,9 +5886,10 @@ export default function AdminView() {
               data-tour={`admin-tab-${key}`}
               onClick={() => setTab(key)}
               style={{
-                flex: "1 1 auto",
+                flex: "1 0 auto",
+                flexShrink: 0,
                 minWidth: 70,
-                padding: "11px 8px",
+                padding: "11px 14px",
                 border: "none",
                 borderBottom:
                   tab === key ? `3px solid ${C.navy}` : "3px solid transparent",
