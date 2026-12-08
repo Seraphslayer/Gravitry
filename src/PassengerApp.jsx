@@ -79,6 +79,8 @@ import { useAuth } from "./AuthContext.jsx";
 import SignupFlow from "./SignupFlow.jsx";
 import IncidentButton from "./IncidentReport.jsx";
 import PushToggle from "./PushToggle.jsx";
+import Tour, { TourButton, useTour } from "./Tour.jsx";
+import { PASSENGER_TOUR, PASSENGER_GUEST_TOUR } from "./tours.js";
 import { ShareTripButton } from "./ShareTrip.jsx";
 
 const terminalIcon = pinIcon(C.navy, false);
@@ -866,6 +868,7 @@ function LocationStep({ kind, otherPlace, onPick, onBack }) {
 
       {isPickup && !draft && (
         <button
+          data-tour="pax-locate"
           onClick={useMyLocation}
           disabled={locating}
           style={{
@@ -921,6 +924,7 @@ function LocationStep({ kind, otherPlace, onPick, onBack }) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          data-tour="pax-search"
           placeholder="Search an address or place"
           style={{
             width: "100%",
@@ -1014,6 +1018,7 @@ function LocationStep({ kind, otherPlace, onPick, onBack }) {
 
       {!draft && (
         <button
+          data-tour="pax-pin"
           onClick={() => setPinMode(true)}
           style={{
             width: "100%",
@@ -1173,7 +1178,10 @@ function LocationStep({ kind, otherPlace, onPick, onBack }) {
       >
         Or choose a terminal as the exact point:
       </p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div
+        data-tour="pax-terminals"
+        style={{ display: "flex", flexDirection: "column", gap: 8 }}
+      >
         {TERMINALS.map((t) => (
           <button
             key={t.id}
@@ -1327,6 +1335,11 @@ export default function PassengerApp() {
   }, [pinState.pinMode]);
 
   const isPassenger = user?.role === "passenger";
+
+  // Step-by-step tour: one for visitors, one after login. Opens by itself the
+  // first time on this device, and again from the ? button.
+  const tourKey = isPassenger ? "passenger" : "passenger-guest";
+  const tour = useTour(tourKey, { auto: true, ready: !loading && !authMode });
 
   // The discount TODA staff approved on this account's ID (student / senior /
   // pwd), or null. The server applies it to the quote and the ride.
@@ -1604,7 +1617,11 @@ export default function PassengerApp() {
           gap: 6,
         }}
       >
-        {isPassenger && <PushToggle />}
+        {isPassenger && (
+          <span data-tour="pax-push" style={{ display: "inline-flex" }}>
+            <PushToggle />
+          </span>
+        )}
         {isPassenger ? (
           <button
             onClick={handleLogout}
@@ -1637,6 +1654,7 @@ export default function PassengerApp() {
 
       <button
         onClick={() => setSheetCollapsed((v) => !v)}
+        data-tour="pax-map-toggle"
         title={sheetCollapsed ? "Show menu" : "Maximize map"}
         style={{
           position: "absolute",
@@ -1661,6 +1679,22 @@ export default function PassengerApp() {
           <Minimize2 size={16} color={C.navy} />
         )}
       </button>
+
+      <TourButton
+        onClick={tour.start}
+        style={{
+          top: tracking
+            ? "calc(108px + var(--safe-top))"
+            : "calc(60px + var(--safe-top))",
+          right: 12,
+        }}
+      />
+      <Tour
+        key={tourKey}
+        steps={isPassenger ? PASSENGER_TOUR : PASSENGER_GUEST_TOUR}
+        open={tour.open}
+        onClose={tour.close}
+      />
 
       <div className="kiosk-map-zone">
         <MapContainer
@@ -1934,6 +1968,7 @@ export default function PassengerApp() {
               }}
             >
               <button
+                data-tour="pax-login"
                 onClick={() => setAuthMode("login")}
                 style={{
                   width: "100%",
@@ -1956,6 +1991,7 @@ export default function PassengerApp() {
                 <LogIn size={17} /> Log In
               </button>
               <button
+                data-tour="pax-signup"
                 onClick={() => setAuthMode("signup")}
                 style={{
                   width: "100%",
@@ -1983,7 +2019,10 @@ export default function PassengerApp() {
         {!loading && isPassenger && (
           <div>
             {isPassenger && (
-              <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
+              <div
+                data-tour="pax-tabs"
+                style={{ display: "flex", gap: 6, marginBottom: 16 }}
+              >
                 {[
                   ["ride", "Request a Ride"],
                   ["history", "My Rides"],

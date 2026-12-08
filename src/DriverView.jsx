@@ -56,6 +56,8 @@ import {
 import PushToggle from "./PushToggle.jsx";
 import { useAuth } from "./AuthContext.jsx";
 import IncidentButton from "./IncidentReport.jsx";
+import Tour, { TourButton, useTour } from "./Tour.jsx";
+import { DRIVER_TOUR } from "./tours.js";
 import LineCard from "./LineCard.jsx";
 
 // Used as the driver's reference point when live GPS isn't available
@@ -355,6 +357,7 @@ function RequestCard({
 
 export default function DriverView() {
   const { user, logout } = useAuth();
+  const tour = useTour("driver", { auto: true });
   const [me, setMe] = useState(null);
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState([]);
@@ -736,6 +739,7 @@ export default function DriverView() {
           }}
         >
           <button
+            data-tour="driver-online"
             onClick={() => setOnline((o) => !o)}
             style={{
               display: "flex",
@@ -763,6 +767,7 @@ export default function DriverView() {
           </button>
           <PushToggle />
           <button
+            data-tour="driver-logout"
             onClick={handleLogout}
             title="Log out"
             style={{
@@ -821,6 +826,7 @@ export default function DriverView() {
             setRecenterTick((n) => n + 1);
           }}
           disabled={!myPosition}
+          data-tour="driver-locate"
           title="Center the map on my location"
           style={{
             position: "absolute",
@@ -842,6 +848,16 @@ export default function DriverView() {
         >
           <LocateFixed size={17} color={follow ? C.yellow : C.navy} />
         </button>
+
+        <TourButton
+          onClick={tour.start}
+          style={{
+            top: "calc(154px + var(--safe-top))",
+            right: 12,
+            zIndex: 400,
+          }}
+        />
+        <Tour steps={DRIVER_TOUR} open={tour.open} onClose={tour.close} />
 
         {activeTrip && (
           <div
@@ -1176,8 +1192,11 @@ export default function DriverView() {
 
         {online && !activeTrip && (
           <>
-            <LineCard position={myPosition} />
+            <div data-tour="driver-line">
+              <LineCard position={myPosition} />
+            </div>
             <div
+              data-tour="driver-requests"
               style={{
                 display: "flex",
                 alignItems: "center",

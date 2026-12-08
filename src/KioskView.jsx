@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import OnScreenKeyboard from "./OnScreenKeyboard.jsx";
 import KioskStaff from "./KioskStaff.jsx";
 import LineStatus from "./LineStatus.jsx";
+import Tour, { TourButton, useTour } from "./Tour.jsx";
+import { KIOSK_TOUR } from "./tours.js";
 import {
   MapContainer,
   TileLayer,
@@ -25,6 +27,7 @@ import {
   Crosshair,
   Settings,
   Minimize2,
+  HelpCircle,
   Maximize2,
   Users,
   BadgePercent,
@@ -147,6 +150,7 @@ const KIOSK = "T1";
 
 export default function KioskView() {
   const [step, setStep] = useState("home"); // home | select | fare | waiting | success
+  const tour = useTour("kiosk"); // opened by the ? button (never by itself: public screen)
   const [dest, setDest] = useState(null); // exact drop-off point { lat, lng, label }
   const [record, setRecord] = useState(null);
   const [myRequestId, setMyRequestId] = useState(null);
@@ -621,6 +625,7 @@ export default function KioskView() {
 
       <button
         onClick={() => setSheetCollapsed((v) => !v)}
+        data-tour="kiosk-map-toggle"
         title={sheetCollapsed ? "Show menu" : "Maximize map"}
         style={{
           position: "absolute",
@@ -648,6 +653,7 @@ export default function KioskView() {
 
       <button
         onClick={() => setShowQueue(true)}
+        data-tour="kiosk-waiting"
         title="See who's waiting"
         style={{
           position: "absolute",
@@ -691,6 +697,13 @@ export default function KioskView() {
           </span>
         )}
       </button>
+
+      <TourButton
+        onClick={tour.start}
+        label="How to use this kiosk"
+        style={{ top: "calc(204px + var(--safe-top))", right: 12 }}
+      />
+      <Tour large steps={KIOSK_TOUR} open={tour.open} onClose={tour.close} />
 
       <LineStatus terminal={KIOSK} />
 
@@ -896,6 +909,7 @@ export default function KioskView() {
               </div>
             )}
             <button
+              data-tour="kiosk-request"
               onClick={() => setStep("select")}
               disabled={kioskBusy}
               style={{
@@ -922,6 +936,29 @@ export default function KioskView() {
                 <MapPin size={20} /> Request a Tricycle
               </span>
               <ChevronRight size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={tour.start}
+              style={{
+                width: "100%",
+                marginTop: 10,
+                padding: "12px 16px",
+                borderRadius: 14,
+                border: `1.5px solid ${C.border}`,
+                background: "#fff",
+                color: C.navy,
+                fontFamily: GR,
+                fontWeight: 600,
+                fontSize: 13.5,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+            >
+              <HelpCircle size={16} /> How does this work?
             </button>
             <div
               style={{

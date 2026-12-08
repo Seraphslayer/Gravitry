@@ -117,6 +117,7 @@ export default function IncidentButton({ role, rideId, style }) {
   return (
     <>
       <button
+        data-tour="sos"
         onClick={() => setOpen(true)}
         title="SOS / Report an incident"
         aria-label="SOS or report an incident"

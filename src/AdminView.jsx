@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Truck, Star, Wifi, X } from "lucide-react";
 import L from "leaflet";
 import PushToggle from "./PushToggle.jsx";
+import Tour, { TourButton, useTour } from "./Tour.jsx";
+import { ADMIN_TOUR } from "./tours.js";
 import { useAuth } from "./AuthContext.jsx";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import {
@@ -5639,6 +5641,7 @@ const ADMIN_TABS = [
 
 export default function AdminView() {
   const { user, logout } = useAuth();
+  const tour = useTour("admin", { auto: true });
   const level = user?.level || "admin";
   const myTabs = ADMIN_TABS.filter(
     ([, , min]) => LEVEL_RANK[level] >= LEVEL_RANK[min],
@@ -5776,6 +5779,19 @@ export default function AdminView() {
             <br />
             {LEVEL_INFO[level]?.label}
           </div>
+          <TourButton
+            data-tour="admin-help"
+            onClick={tour.start}
+            label="How to use the dashboard"
+            iconColor="#fff"
+            style={{
+              position: "static",
+              width: 32,
+              height: 32,
+              background: "rgba(255,255,255,0.12)",
+              boxShadow: "none",
+            }}
+          />
           <PushToggle />
           <button
             onClick={logout}
@@ -5796,6 +5812,8 @@ export default function AdminView() {
         </div>
       </div>
 
+      <Tour steps={ADMIN_TOUR} open={tour.open} onClose={tour.close} />
+
       <div
         style={{
           maxWidth: 960,
@@ -5804,6 +5822,7 @@ export default function AdminView() {
         }}
       >
         <div
+          data-tour="admin-stats"
           className="admin-stats-grid"
           style={{
             display: "grid",
@@ -5850,6 +5869,7 @@ export default function AdminView() {
         </div>
 
         <div
+          data-tour="admin-tabs"
           style={{
             display: "flex",
             background: C.white,
@@ -5863,6 +5883,7 @@ export default function AdminView() {
           {myTabs.map(([key, label]) => (
             <button
               key={key}
+              data-tour={`admin-tab-${key}`}
               onClick={() => setTab(key)}
               style={{
                 flex: "1 1 auto",

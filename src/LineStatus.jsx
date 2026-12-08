@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { C, GR, IN } from "./shared.jsx";
+import { ArrowLeft, User } from "lucide-react";
+import { C, GR, IN, TrikeIcon } from "./shared.jsx";
 import { getQueue } from "./api.js";
 
 // Kiosk: how many tricycles are lined up and how many passengers are waiting.
@@ -38,6 +39,7 @@ export default function LineStatus({ terminal }) {
       }}
     >
       <button
+        data-tour="kiosk-line"
         onClick={() => setOpen((o) => !o)}
         style={{
           display: "flex",
@@ -54,9 +56,22 @@ export default function LineStatus({ terminal }) {
           color: C.text,
         }}
       >
-        <span>🛺 {q.drivers.length} sa pila</span>
-        <span style={{ color: C.muted }}>·</span>
-        <span>🧍 {q.passengers.total} naghihintay</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <TrikeIcon size={20} color={C.green} />
+          {q.drivers.length} sa pila
+        </span>
+        <span
+          style={{
+            width: 4,
+            height: 4,
+            borderRadius: "50%",
+            background: C.muted,
+          }}
+        />
+        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <User size={18} color={C.navy} />
+          {q.passengers.total} naghihintay
+        </span>
       </button>
       {open && (
         <div
@@ -89,7 +104,13 @@ export default function LineStatus({ terminal }) {
                 <span>#{d.position}</span>
                 <span>{d.name}</span>
                 <span style={{ color: C.muted }}>{d.unit || ""}</span>
-                {d.position === 1 && <span>← susunod</span>}
+                {d.position === 1 && (
+                  <span
+                    style={{ display: "flex", alignItems: "center", gap: 3 }}
+                  >
+                    <ArrowLeft size={13} /> susunod
+                  </span>
+                )}
               </div>
             ))
           )}
@@ -101,7 +122,7 @@ export default function LineStatus({ terminal }) {
               marginTop: 6,
             }}
           >
-            Pasaherong nasa terminal: {q.passengers.atTerminal} · app:{" "}
+            Pasaherong nasa terminal: {q.passengers.atTerminal} | app:{" "}
             {q.passengers.app}
           </div>
         </div>
