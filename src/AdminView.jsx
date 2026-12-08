@@ -3551,7 +3551,7 @@ function DriversMapTab() {
               position={[t.lat, t.lng]}
               icon={L.divIcon({
                 className: "",
-                html: `<div style="transform:translate(-50%,-50%);background:${C.navy};color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px;font:700 10px 'Space Grotesk',sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)">${esc(t.short)}</div>`,
+                html: `<div style="width:max-content;transform:translate(-50%,-50%);background:${C.navy};color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 6px;font:700 10px 'Space Grotesk',sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)">${esc(t.short)}</div>`,
                 iconSize: [0, 0],
               })}
             />
